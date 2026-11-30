@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import "./admin.css";
+import { api, uploadPhoto } from "../services/api.js";
 
 const REGIONS = ["Kerala", "Tamil Nadu", "Telugu"];
 // [name, label, kind, options]
@@ -20,29 +20,6 @@ const FIELDS = {
     ["description", "Description", "area"]],
 };
 
-const api = (path, opt = {}) =>
-  fetch("/api" + path, {
-    ...opt,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + (localStorage.token || "") },
-    body: opt.body && JSON.stringify(opt.body),
-  }).then(async (r) => {
-    if (r.status === 204) return null;
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Request failed");
-    return d;
-  });
-
-async function uploadPhoto(file) {
-  const s = await api("/admin/upload-signature");
-  const fd = new FormData();
-  fd.append("file", file); fd.append("api_key", s.apiKey); fd.append("timestamp", s.timestamp);
-  fd.append("folder", s.folder); fd.append("signature", s.signature);
-  const r = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/image/upload`, { method: "POST", body: fd });
-  const d = await r.json();
-  if (!d.secure_url) throw new Error("Photo upload failed");
-  return d.secure_url;
-}
-
 function Login({ onDone }) {
   const [role, setRole] = useState("coordinator");
   const [password, setPassword] = useState("");
@@ -58,8 +35,7 @@ function Login({ onDone }) {
     <form className="panel narrow" onSubmit={go}>
       <h2>Log in to manage content</h2>
       <label>Role<select value={role} onChange={(e) => setRole(e.target.value)}>
-       <option value="coordinator">Mentor / coordinator</option><option value="admin">Admin</option></select></label>
-      
+        <option value="coordinator">Mentor / coordinator</option><option value="admin">Admin</option></select></label>
       <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
       {err && <p className="err">{err}</p>}
       <button className="primary">Log in</button>
@@ -86,6 +62,7 @@ function Manager({ role, onLogout }) {
 
   const save = async (e) => {
     e.preventDefault(); setMsg("");
+    if (/^(file:|[a-zA-Z]:[\\/])/.test(form.photoUrl || "")) return setMsg("Photo must be an uploaded image or a link starting with / or https://, not a path on your computer.");
     const body = { ...form };
     fields.filter((f) => f[2] === "list").forEach(([n]) => (body[n] = String(form[n] || "").split(",").map((s) => s.trim()).filter(Boolean)));
     try {

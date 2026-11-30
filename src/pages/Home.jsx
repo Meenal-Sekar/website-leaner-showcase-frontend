@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Card } from "./Cards.jsx";
+import { Card } from "../components/Card.jsx";
+import { getList } from "../services/api.js";
 
 const BLOCKS = [
   ["projects", "Featured projects", "Real problems, built from scratch by our learners."],
@@ -14,7 +15,7 @@ const EMPTY = { projects: [], placements: [], testimonials: [], achievements: []
 export default function Home() {
   const [data, setData] = useState(null);
   useEffect(() => {
-    Promise.all(BLOCKS.map(([t]) => fetch(`/api/${t}`).then((r) => r.json())))
+    Promise.all(BLOCKS.map(([t]) => getList(t)))
       .then((r) => setData(Object.fromEntries(BLOCKS.map(([t], i) => [t, Array.isArray(r[i]) ? r[i] : []]))))
       .catch(() => setData(EMPTY));
   }, []);
