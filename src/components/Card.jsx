@@ -1,7 +1,7 @@
 const slug = (r) => r.toLowerCase().replace(" ", "-");
 const Links = ({ item }) => (
   <p className="links">
-    {item.githubUrl && <a href={item.githubUrl} target="_blank" rel="noreferrer">GitHub</a>}
+    {/* {item.githubUrl && <a href={item.githubUrl} target="_blank" rel="noreferrer">GitHub</a>} */}
     {item.liveUrl && <a href={item.liveUrl} target="_blank" rel="noreferrer">Live demo</a>}
     {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noreferrer">Watch video</a>}
   </p>
