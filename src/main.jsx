@@ -5,4 +5,6 @@ import App from "./App.jsx";
 import "./styles/main.css";
 import "./styles/layout.css";
 import "./styles/admin.css";
+import { API_BASE } from "./config/index.js";
+fetch(API_BASE + "/").catch(() => {});
 createRoot(document.getElementById("root")).render(<BrowserRouter><App /></BrowserRouter>);
